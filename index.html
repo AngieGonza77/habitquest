@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HabitQuest</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HabitQuest" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .xp-bar {
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-glow {
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+    }
+    .habit-done {
+      opacity: 0.65;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Contenedor principal -->
+  <div class="max-w-md mx-auto px-4 pt-6">
+
+    <!-- Header / Perfil RPG -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 card-glow mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg">
+            🛡️
+          </div>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight text-white">HabitQuest</h1>
+            <p class="text-xs text-indigo-400 font-semibold">Nivel <span id="level">1</span> · Aventurero</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-right">
+          <div class="bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+            <span class="text-amber-400 font-bold text-sm">🪙 <span id="coins">0</span></span>
+          </div>
+          <div class="bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+            <span class="text-orange-400 font-bold text-sm">🔥 <span id="streak">0</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de XP -->
+      <div class="mt-4">
+        <div class="flex justify-between text-xs text-slate-400 mb-1.5 font-medium">
+          <span>Experiencia (XP)</span>
+          <span><span id="xp">0</span> / <span id="xp-needed">100</span> XP</span>
+        </div>
+        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+          <div id="xp-bar" class="xp-bar h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pestañas -->
+    <div class="flex gap-2 mb-5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+      <button onclick="switchTab('habits')" id="tab-habits" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition">
+        ⚔️ Hábitos
+      </button>
+      <button onclick="switchTab('shop')" id="tab-shop" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition">
+        🏪 Recompensas
+      </button>
+    </div>
+
+    <!-- Vista de Hábitos -->
+    <div id="view-habits">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Misiones de Hoy</h2>
+        <button onclick="resetDay()" class="text-xs text-slate-400 hover:text-indigo-400 transition">
+          ↻ Nuevo día
+        </button>
+      </div>
+
+      <div id="habits-list" class="space-y-3 mb-6"></div>
+
+      <!-- Formulario para agregar hábito -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">+ Agregar Nueva Misión</h3>
+        <div class="flex flex-col gap-2.5">
+          <input id="new-habit-title" type="text" placeholder="Ej: Tomar 2 litros de agua..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <div class="flex gap-2">
+            <select id="new-habit-diff" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="15">Fácil (+15 XP / +10 🪙)</option>
+              <option value="30" selected>Media (+30 XP / +20 🪙)</option>
+              <option value="50">Difícil (+50 XP / +35 🪙)</option>
+            </select>
+            <button onclick="addHabit()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-semibold px-5 py-2 rounded-xl text-sm transition">
+              Añadir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista de Recompensas -->
+    <div id="view-shop" class="hidden">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Tienda de Premios</h2>
+      </div>
+
+      <div id="shop-list" class="space-y-3 mb-6"></div>
+
+      <!-- Formulario para agregar recompensa -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">+ Crear Recompensa</h3>
+        <div class="flex flex-col gap-2.5">
+          <input id="new-reward-title" type="text" placeholder="Ej: Ver un capítulo de mi serie..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <div class="flex gap-2">
+            <input id="new-reward-cost" type="number" min="5" value="50" placeholder="Costo en monedas" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            <button onclick="addReward()" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold px-5 py-2 rounded-xl text-sm transition">
+              Crear
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 border border-indigo-500/50 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50"></div>
+
+  <script>
+    const DEFAULT_STATE = {
+      level: 1,
+      xp: 0,
+      coins: 0,
+      streak: 0,
+      lastDate: new Date().toDateString(),
+      habits: [
+        { id: 1, title: "Leer 10 hojas de un libro", xp: 30, coins: 20, done: false },
+        { id: 2, title: "Hacer ejercicio", xp: 50, coins: 35, done: false },
+        { id: 3, title: "Comer saludable", xp: 30, coins: 20, done: false },
+        { id: 4, title: "Levantarme antes de las 7:00 a.m.", xp: 40, coins: 30, done: false }
+      ],
+      rewards: [
+        { id: 101, title: "Ver 1 capítulo de una serie", cost: 50 },
+        { id: 102, title: "Comer un antojo", cost: 80 },
+        { id: 103, title: "1 hora de videojuegos / descanso", cost: 100 }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('habitquest_state')) || DEFAULT_STATE;
+
+    function xpNeeded(level) {
+      return level * 100;
+    }
+
+    function saveState() {
+      localStorage.setItem('habitquest_state', JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function checkNewDay() {
+      const today = new Date().toDateString();
+      if (state.lastDate !== today) {
+        const allDone = state.habits.length > 0 && state.habits.every(h => h.done);
+        if (allDone) {
+          state.streak += 1;
+        }
+        state.habits.forEach(h => h.done = false);
+        state.lastDate = today;
+        saveState();
+      }
+    }
+
+    function toggleHabit(id) {
+      const habit = state.habits.find(h => h.id === id);
+      if (!habit) return;
+
+      habit.done = !habit.done;
+
+      if (habit.done) {
+        state.xp += habit.xp;
+        state.coins += habit.coins;
+        showToast(`+${habit.xp} XP · +${habit.coins} 🪙`);
+
+        while (state.xp >= xpNeeded(state.level)) {
+          state.xp -= xpNeeded(state.level);
+          state.level += 1;
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+          showToast(`🎉 ¡Subiste al Nivel ${state.level}!`);
+        }
+
+        if (state.habits.every(h => h.done) && state.streak === 0) {
+          state.streak = 1;
+        }
+      } else {
+        state.xp = Math.max(0, state.xp - habit.xp);
+        state.coins = Math.max(0, state.coins - habit.coins);
+      }
+
+      saveState();
+      render();
+    }
+
+    function addHabit() {
+      const input = document.getElementById('new-habit-title');
+      const diffSelect = document.getElementById('new-habit-diff');
+      const title = input.value.trim();
+      if (!title) return;
+
+      const xp = parseInt(diffSelect.value);
+      const coins = xp === 15 ? 10 : xp === 30 ? 20 : 35;
+
+      state.habits.push({ id: Date.now(), title, xp, coins, done: false });
+      input.value = '';
+      saveState();
+      render();
+      showToast('Misión añadida');
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState();
+      render();
+    }
+
+    function buyReward(id) {
+      const reward = state.rewards.find(r => r.id === id);
+      if (!reward) return;
+
+      if (state.coins >= reward.cost) {
+        state.coins -= reward.cost;
+        confetti({ particleCount: 50, spread: 55, origin: { y: 0.7 } });
+        showToast(`¡Disfruta: ${reward.title}!`);
+        saveState();
+        render();
+      } else {
+        showToast(`Te faltan ${reward.cost - state.coins} 🪙`);
+      }
+    }
+
+    function addReward() {
+      const titleInput = document.getElementById('new-reward-title');
+      const costInput = document.getElementById('new-reward-cost');
+      const title = titleInput.value.trim();
+      const cost = parseInt(costInput.value) || 50;
+      if (!title) return;
+
+      state.rewards.push({ id: Date.now(), title, cost });
+      titleInput.value = '';
+      saveState();
+      render();
+      showToast('Recompensa creada');
+    }
+
+    function deleteReward(id) {
+      state.rewards = state.rewards.filter(r => r.id !== id);
+      saveState();
+      render();
+    }
+
+    function resetDay() {
+      const anyDone = state.habits.some(h => h.done);
+      if (anyDone && state.habits.every(h => h.done)) {
+        state.streak += 1;
+      }
+      state.habits.forEach(h => h.done = false);
+      saveState();
+      render();
+      showToast('Misiones reiniciadas para hoy');
+    }
+
+    function switchTab(tab) {
+      const isHabits = tab === 'habits';
+      document.getElementById('view-habits').classList.toggle('hidden', !isHabits);
+      document.getElementById('view-shop').classList.toggle('hidden', isHabits);
+      document.getElementById('tab-habits').className = isHabits
+        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition'
+        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+      document.getElementById('tab-shop').className = !isHabits
+        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition'
+        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+    }
+
+    function render() {
+      const needed = xpNeeded(state.level);
+      document.getElementById('level').textContent = state.level;
+      document.getElementById('xp').textContent = state.xp;
+      document.getElementById('xp-needed').textContent = needed;
+      document.getElementById('coins').textContent = state.coins;
+      document.getElementById('streak').textContent = state.streak;
+      document.getElementById('xp-bar').style.width = `${Math.min(100, (state.xp / needed) * 100)}%`;
+
+      const habitsList = document.getElementById('habits-list');
+      habitsList.innerHTML = state.habits.map(h => `
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl p-4 transition ${h.done ? 'habit-done' : ''}">
+          <button onclick="toggleHabit(${h.id})" class="flex items-center gap-3.5 text-left flex-1">
+            <div class="w-7 h-7 rounded-lg border-2 flex items-center justify-center transition ${h.done ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600'}">
+              ${h.done ? '✓' : ''}
+            </div>
+            <div>
+              <p class="text-sm font-semibold ${h.done ? 'line-through text-slate-400' : 'text-white'}">${h.title}</p>
+              <p class="text-xs text-slate-400 mt-0.5">+${h.xp} XP · +${h.coins} 🪙</p>
+            </div>
+          </button>
+          <button onclick="deleteHabit(${h.id})" class="text-slate-600 hover:text-rose-400 p-2 text-sm transition" title="Eliminar">✕</button>
+        </div>
+      `).join('');
+
+      const shopList = document.getElementById('shop-list');
+      shopList.innerHTML = state.rewards.map(r => `
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div>
+            <p class="text-sm font-semibold text-white">${r.title}</p>
+            <p class="text-xs text-amber-400 font-semibold mt-0.5">Costo: ${r.cost} 🪙</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="buyReward(${r.id})" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">
+              Canjear
+            </button>
+            <button onclick="deleteReward(${r.id})" class="text-slate-600 hover:text-rose-400 p-1.5 text-sm transition" title="Eliminar">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    checkNewDay();
+    render();
+  </script>
+</body>
+</html>
