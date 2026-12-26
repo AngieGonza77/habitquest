@@ -32,11 +32,10 @@
 </head>
 <body class="min-h-screen pb-24">
 
-  <!-- Contenedor principal -->
   <div class="max-w-md mx-auto px-4 pt-6">
 
     <!-- Header / Perfil RPG -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 card-glow mb-6">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 card-glow mb-5">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg">
@@ -47,7 +46,7 @@
             <p class="text-xs text-indigo-400 font-semibold">Nivel <span id="level">1</span> · Aventurero</p>
           </div>
         </div>
-        <div class="flex items-center gap-3 text-right">
+        <div class="flex items-center gap-2 text-right">
           <div class="bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
             <span class="text-amber-400 font-bold text-sm">🪙 <span id="coins">0</span></span>
           </div>
@@ -69,13 +68,26 @@
       </div>
     </div>
 
+    <!-- Banner de fin de mes / fin de año -->
+    <div id="period-banner" class="hidden mb-4 bg-gradient-to-r from-indigo-900/80 to-purple-900/80 border border-indigo-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+      <div class="text-xs text-indigo-100">
+        <p id="period-banner-text" class="font-semibold"></p>
+      </div>
+      <button onclick="switchTab('stats')" class="shrink-0 bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+        Ver resumen
+      </button>
+    </div>
+
     <!-- Pestañas -->
-    <div class="flex gap-2 mb-5 bg-slate-900 p-1 rounded-xl border border-slate-800">
-      <button onclick="switchTab('habits')" id="tab-habits" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition">
+    <div class="flex gap-1.5 mb-5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+      <button onclick="switchTab('habits')" id="tab-habits" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition">
         ⚔️ Hábitos
       </button>
-      <button onclick="switchTab('shop')" id="tab-shop" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition">
-        🏪 Recompensas
+      <button onclick="switchTab('stats')" id="tab-stats" class="flex-1 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">
+        📊 Estadísticas
+      </button>
+      <button onclick="switchTab('shop')" id="tab-shop" class="flex-1 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">
+        🏪 Premios
       </button>
     </div>
 
@@ -109,6 +121,71 @@
       </div>
     </div>
 
+    <!-- Vista de Estadísticas -->
+    <div id="view-stats" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="stats-heading" class="text-sm font-bold uppercase tracking-wider text-slate-400">Resumen del Mes</h2>
+        <div class="flex bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+          <button onclick="setStatsMode('month')" id="btn-stats-month" class="px-3 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white transition">Mes</button>
+          <button onclick="setStatsMode('year')" id="btn-stats-year" class="px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition">Año</button>
+        </div>
+      </div>
+
+      <!-- Tarjetas de métricas -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Misiones completadas</p>
+          <p id="stat-total-done" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Días activos</p>
+          <p id="stat-active-days" class="text-2xl font-bold text-indigo-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">XP ganado</p>
+          <p id="stat-xp" class="text-2xl font-bold text-purple-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Monedas ganadas</p>
+          <p id="stat-coins" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Hábito estrella -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">🏆 Hábito estrella</p>
+        <p id="stat-best-habit" class="text-sm font-semibold text-white">Aún sin datos suficientes</p>
+        <p id="stat-best-count" class="text-xs text-emerald-400 mt-0.5"></p>
+      </div>
+
+      <!-- Gráfico de barras por mes (visible en modo Año) -->
+      <div id="yearly-chart-card" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-3">Misiones por mes</p>
+        <div id="yearly-chart" class="flex items-end justify-between gap-1 h-28 pt-2"></div>
+      </div>
+
+      <!-- Desglose por hábito -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-3">Desglose por hábito</p>
+        <div id="stats-breakdown" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- Respaldo y restauración -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-2">🛡️ Copia de seguridad</p>
+        <p class="text-xs text-slate-400 mb-3">Guarda un archivo con tu progreso y estadísticas por si cambias de celular o borras los datos del navegador.</p>
+        <div class="flex gap-2">
+          <button onclick="exportBackup()" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold py-2.5 px-3 rounded-xl text-xs transition">
+            💾 Descargar respaldo
+          </button>
+          <label class="flex-1 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-semibold py-2.5 px-3 rounded-xl text-xs text-center cursor-pointer transition">
+            📂 Restaurar respaldo
+            <input id="import-backup-input" type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
     <!-- Vista de Recompensas -->
     <div id="view-shop" class="hidden">
       <div class="flex items-center justify-between mb-3">
@@ -138,12 +215,16 @@
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 border border-indigo-500/50 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50"></div>
 
   <script>
+    const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const FULL_MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
     const DEFAULT_STATE = {
       level: 1,
       xp: 0,
       coins: 0,
       streak: 0,
       lastDate: new Date().toDateString(),
+      history: {},
       habits: [
         { id: 1, title: "Leer 10 hojas de un libro", xp: 30, coins: 20, done: false },
         { id: 2, title: "Hacer ejercicio", xp: 50, coins: 35, done: false },
@@ -158,6 +239,15 @@
     };
 
     let state = JSON.parse(localStorage.getItem('habitquest_state')) || DEFAULT_STATE;
+    if (!state.history) state.history = {};
+    let statsMode = 'month';
+
+    function getDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function xpNeeded(level) {
       return level * 100;
@@ -178,6 +268,64 @@
       }, 2200);
     }
 
+    function exportBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `habitquest-respaldo-${getDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || !Array.isArray(imported.habits)) {
+            showToast('Archivo de respaldo no válido');
+            return;
+          }
+          if (!imported.history) imported.history = {};
+          if (!Array.isArray(imported.rewards)) imported.rewards = DEFAULT_STATE.rewards;
+          state = imported;
+          saveState();
+          render();
+          renderStats();
+          showToast('¡Respaldo restaurado!');
+        } catch (err) {
+          showToast('Error al leer el archivo');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function checkPeriodBanner() {
+      const now = new Date();
+      const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const banner = document.getElementById('period-banner');
+      const text = document.getElementById('period-banner-text');
+
+      if (now.getMonth() === 11 && now.getDate() >= 25) {
+        banner.classList.remove('hidden');
+        text.textContent = `🎉 ¡Cierra el año ${now.getFullYear()}! Mira tus estadísticas anuales.`;
+      } else if (now.getDate() === lastDayOfMonth) {
+        banner.classList.remove('hidden');
+        text.textContent = `📅 ¡Último día de ${FULL_MONTH_NAMES[now.getMonth()]}! Revisa tu resumen mensual.`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
     function checkNewDay() {
       const today = new Date().toDateString();
       if (state.lastDate !== today) {
@@ -191,11 +339,38 @@
       }
     }
 
+    function recordTodayHistory(habit, added) {
+      const key = getDateKey();
+      if (!state.history[key]) {
+        state.history[key] = { completedIds: [], completedTitles: {}, xp: 0, coins: 0 };
+      }
+      const entry = state.history[key];
+      if (!entry.completedTitles) entry.completedTitles = {};
+
+      if (added) {
+        if (!entry.completedIds.includes(habit.id)) {
+          entry.completedIds.push(habit.id);
+          entry.completedTitles[habit.id] = habit.title;
+          entry.xp += habit.xp;
+          entry.coins += habit.coins;
+        }
+      } else {
+        const idx = entry.completedIds.indexOf(habit.id);
+        if (idx !== -1) {
+          entry.completedIds.splice(idx, 1);
+          delete entry.completedTitles[habit.id];
+          entry.xp = Math.max(0, entry.xp - habit.xp);
+          entry.coins = Math.max(0, entry.coins - habit.coins);
+        }
+      }
+    }
+
     function toggleHabit(id) {
       const habit = state.habits.find(h => h.id === id);
       if (!habit) return;
 
       habit.done = !habit.done;
+      recordTodayHistory(habit, habit.done);
 
       if (habit.done) {
         state.xp += habit.xp;
@@ -289,16 +464,116 @@
       showToast('Misiones reiniciadas para hoy');
     }
 
+    function setStatsMode(mode) {
+      statsMode = mode;
+      document.getElementById('btn-stats-month').className = mode === 'month'
+        ? 'px-3 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white transition'
+        : 'px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition';
+      document.getElementById('btn-stats-year').className = mode === 'year'
+        ? 'px-3 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white transition'
+        : 'px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition';
+      renderStats();
+    }
+
+    function renderStats() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const prefix = statsMode === 'month' ? `${year}-${month}` : `${year}-`;
+
+      document.getElementById('stats-heading').textContent = statsMode === 'month'
+        ? `Resumen de ${FULL_MONTH_NAMES[now.getMonth()]} ${year}`
+        : `Resumen del Año ${year}`;
+
+      let totalDone = 0;
+      let activeDays = 0;
+      let totalXP = 0;
+      let totalCoins = 0;
+      const habitCounts = {};
+      const monthlyTotals = Array(12).fill(0);
+
+      Object.entries(state.history).forEach(([dateKey, entry]) => {
+        if (!dateKey.startsWith(prefix)) return;
+        const count = (entry.completedIds || []).length;
+        if (count > 0) {
+          activeDays += 1;
+          totalDone += count;
+          totalXP += entry.xp || 0;
+          totalCoins += entry.coins || 0;
+
+          const mIdx = parseInt(dateKey.split('-')[1], 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) monthlyTotals[mIdx] += count;
+
+          entry.completedIds.forEach(id => {
+            const name = (entry.completedTitles && entry.completedTitles[id])
+              || (state.habits.find(h => h.id === id)?.title)
+              || 'Hábito eliminado';
+            habitCounts[name] = (habitCounts[name] || 0) + 1;
+          });
+        }
+      });
+
+      document.getElementById('stat-total-done').textContent = totalDone;
+      document.getElementById('stat-active-days').textContent = activeDays;
+      document.getElementById('stat-xp').textContent = totalXP;
+      document.getElementById('stat-coins').textContent = totalCoins;
+
+      const sortedHabits = Object.entries(habitCounts).sort((a, b) => b[1] - a[1]);
+      const bestEl = document.getElementById('stat-best-habit');
+      const bestCountEl = document.getElementById('stat-best-count');
+      if (sortedHabits.length > 0) {
+        bestEl.textContent = sortedHabits[0][0];
+        bestCountEl.textContent = `Completado ${sortedHabits[0][1]} ${sortedHabits[0][1] === 1 ? 'vez' : 'veces'}`;
+      } else {
+        bestEl.textContent = 'Aún sin datos en este periodo';
+        bestCountEl.textContent = '';
+      }
+
+      const breakdownEl = document.getElementById('stats-breakdown');
+      if (sortedHabits.length === 0) {
+        breakdownEl.innerHTML = `<p class="text-slate-500">Completa misiones hoy para empezar a ver tus estadísticas.</p>`;
+      } else {
+        const maxVal = sortedHabits[0][1];
+        breakdownEl.innerHTML = sortedHabits.map(([name, count]) => `
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-200 truncate pr-2">${name}</span>
+              <span class="text-indigo-400 font-semibold shrink-0">${count}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full" style="width: ${Math.max(6, (count / maxVal) * 100)}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const chartCard = document.getElementById('yearly-chart-card');
+      const chartEl = document.getElementById('yearly-chart');
+      if (statsMode === 'year') {
+        chartCard.classList.remove('hidden');
+        const maxMonth = Math.max(1, ...monthlyTotals);
+        chartEl.innerHTML = monthlyTotals.map((val, idx) => `
+          <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-slate-800 rounded-t-md overflow-hidden flex items-end h-20">
+              <div class="w-full bg-indigo-500 rounded-t-md transition-all" style="height: ${val > 0 ? Math.max(8, (val / maxMonth) * 100) : 0}%"></div>
+            </div>
+            <span class="text-[9px] text-slate-400">${MONTH_NAMES[idx]}</span>
+          </div>
+        `).join('');
+      } else {
+        chartCard.classList.add('hidden');
+      }
+    }
+
     function switchTab(tab) {
-      const isHabits = tab === 'habits';
-      document.getElementById('view-habits').classList.toggle('hidden', !isHabits);
-      document.getElementById('view-shop').classList.toggle('hidden', isHabits);
-      document.getElementById('tab-habits').className = isHabits
-        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition'
-        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
-      document.getElementById('tab-shop').className = !isHabits
-        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition'
-        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+      const views = ['habits', 'stats', 'shop'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+        document.getElementById(`tab-${v}`).className = v === tab
+          ? 'flex-1 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition'
+          : 'flex-1 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
+      });
+      if (tab === 'stats') renderStats();
     }
 
     function render() {
@@ -341,6 +616,8 @@
           </div>
         </div>
       `).join('');
+
+      checkPeriodBanner();
     }
 
     checkNewDay();
